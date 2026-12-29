@@ -9,6 +9,7 @@ struct Card: View {
             // Card Background with Rounded Border
             RoundedRectangle(cornerRadius: 20)
                 .fill(Color.color1)
+                .shadow(color:.black, radius: 7,x: 3,y: 5)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20)
                         .stroke(Color.card, lineWidth: 1.5)

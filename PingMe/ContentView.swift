@@ -15,7 +15,9 @@ struct ContentView: View {
     var body: some View {
         Group {
             if isActive {
-                DashBoard()
+                MainTabView()
+//                DashBoard()
+//                Stats_Screen(transactions: transac().trans)
             } else {
                 ZStack {
                     Image("background")
