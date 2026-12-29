@@ -11,11 +11,12 @@ struct DashBoard: View {
     @State private var showAddTransaction = false
     
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 20) {
             backBgroud()
             HistoryList()
                 .offset(y: -20)
                 .frame(height: 400)
+                .scrollIndicators(.hidden)
         }
         .safeAreaInset(edge: .bottom) {
             FloatingTabBar(selectedTab: $selectedTab) {
