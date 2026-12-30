@@ -45,7 +45,7 @@ struct backBgroud: View {
                                 .font(.system(size: 20))
                                 .foregroundStyle(.white)
                                 .padding(10)
-                                .background(Color.white.opacity(0.2))
+                                .background(Color.background.opacity(0.2))
                                 .clipShape(Circle())
                             
                             // Badge (only shows when count > 0)
@@ -83,7 +83,7 @@ struct backBgroud: View {
                         bottomTrailingRadius: 0,
                         topTrailingRadius: 80
                     )
-                    .fill(Color.white)
+                    .fill(Color(.systemBackground)) // White in Light Mode, Black in Dark Mode
                     .ignoresSafeArea(edges: .bottom)
                 )
             }

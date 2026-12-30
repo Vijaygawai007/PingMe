@@ -8,7 +8,7 @@ struct Card: View {
         ZStack {
             // Card Background with Rounded Border
             RoundedRectangle(cornerRadius: 20)
-                .fill(Color.color1)
+                .fill(Color.accentColor)
                 .shadow(color:.black, radius: 7,x: 3,y: 5)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20)

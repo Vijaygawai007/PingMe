@@ -6,7 +6,6 @@
 //
 import SwiftUI
 
-// 2. Transaction History List View (Card Style)
 struct HistoryList: View {
     let transactions: [Transaction] = transac().trans
     
@@ -48,18 +47,18 @@ struct HistoryList: View {
                                 .foregroundStyle(item.isIncome ? .green : .red)
                         }
                         .padding(14)
-                        .background(Color(.systemBackground))
+                        .background(Color(.systemBackground)) // Same as rounded sheet background
                         .clipShape(RoundedRectangle(cornerRadius: 16))
-                        .shadow(color: .black.opacity(0.06), radius: 6, x: 0, y: 3)
                     }
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 6)
             }
+            .background(Color(.systemBackground))
         }
+        .background(Color(.systemBackground))
     }
 }
-
 #Preview {
     HistoryList()
 }
