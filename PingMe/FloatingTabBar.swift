@@ -94,59 +94,61 @@ struct FloatingTabBar: View {
                 Text(tab.title)
                     .font(.system(size: 10, weight: isSelected ? .semibold : .regular))
             }
-            .foregroundStyle(isSelected ? Color.color : .gray)
+            .foregroundStyle(isSelected ? Color.black : .gray)
             .frame(width: 56, height: 48)
             .contentShape(Rectangle()) // Makes the whole frame tappable
         }
         .buttonStyle(.plain)
     }
 }
+// 3. Main Container View (Connects your screens together)
+struct MainTabView: View {
+    @State private var selectedTab: TabItem = .home
+    @State private var showAddTransaction = false
     
-    // 3. Main Container View (Connects your screens together)
-    struct MainTabView: View {
-        @State private var selectedTab: TabItem = .home
-        @State private var showAddTransaction = false
-        
-        var body: some View {
-            ZStack(alignment: .bottom) {
-                // Switch screens based on selected tab
-                Group {
-                    switch selectedTab {
-                    case .home:
-                        DashBoard()
-                    case .stats:
-                        Stats_Screen(transactions: transac().trans)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(Color(.systemGroupedBackground))
-                    case .chat:
-                        Text("Chat View")
-                            .font(.title)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(Color(.systemGroupedBackground))
-                    case .profile:
-                        Text("Profile View")
-                            .font(.title)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(Color(.systemGroupedBackground))
-                    }
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            // Switch screens based on selected tab
+            Group {
+                switch selectedTab {
+                case .home:
+                    DashBoard()
+                case .stats:
+                    Stats_Screen(transactions: transac().trans)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color(.systemGroupedBackground))
+                case .chat:
+                    Text("Chat View")
+                        .font(.title)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color(.systemGroupedBackground))
+                case .profile:
+                    Text("Profile View")
+                        .font(.title)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color(.systemGroupedBackground))
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .ignoresSafeArea(edges: .bottom)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea(edges: .bottom)
+            
+            
+            // Single Floating Tab Bar
+            FloatingTabBar(selectedTab: $selectedTab) {
+                showAddTransaction = true
                 
-                // Floating Tab Bar pinned to the bottom
-                FloatingTabBar(selectedTab: $selectedTab) {
-                    showAddTransaction = true
-                }
-                .zIndex(1) // Keeps tab bar clickable above all screens
             }
-            .sheet(isPresented: $showAddTransaction) {
-                Text("Add Transaction Screen")
-                    .font(.headline)
-                    .presentationDetents([.medium])
-            }
+            .zIndex(1)
+            .offset(y:20)
+        }
+        .sheet(isPresented: $showAddTransaction) {
+            Text("Add Transaction Screen")
+                .font(.headline)
+                .presentationDetents([.medium])
+               
         }
     }
-
+}
 
 #Preview {
     MainTabView()
