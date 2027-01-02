@@ -5,6 +5,7 @@
 //  Created by Vijay on 24/12/26.
 //
 import SwiftUI
+internal import CoreData
 
 // 1. Tab Enum
 enum TabItem: Int, CaseIterable {
@@ -38,13 +39,9 @@ struct FloatingTabBar: View {
     var onPlusTap: () -> Void
     
     var body: some View {
-        HStack {
-            // Left Tabs: Home & Stats
+        HStack(spacing: 0) {
             tabButton(for: .home)
-            Spacer()
             tabButton(for: .stats)
-            
-            Spacer()
             
             // Center Raised Plus (+) Button
             Button {
@@ -54,27 +51,25 @@ struct FloatingTabBar: View {
                     .font(.system(size: 24, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: 56, height: 56)
-                    .background(Color.color) // Matches your app's primary color
+                    .background(Color.color)
                     .clipShape(Circle())
                     .shadow(color: Color.color.opacity(0.4), radius: 8, x: 0, y: 4)
             }
-            .offset(y: -18) // Floats the plus button slightly above the bar
+            .buttonStyle(.plain)
+            .frame(width: 68)
+            .offset(y: -18)
             
-            Spacer()
-            
-            // Right Tabs: Chat & Profile
             tabButton(for: .chat)
-            Spacer()
             tabButton(for: .profile)
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
         .background(
             Capsule()
                 .fill(Color.white)
                 .shadow(color: .black.opacity(0.12), radius: 12, x: 0, y: 6)
         )
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .padding(.bottom, 8)
     }
     
@@ -94,62 +89,72 @@ struct FloatingTabBar: View {
                 Text(tab.title)
                     .font(.system(size: 10, weight: isSelected ? .semibold : .regular))
             }
-            .foregroundStyle(isSelected ? Color.black : .gray)
-            .frame(width: 56, height: 48)
-            .contentShape(Rectangle()) // Makes the whole frame tappable
+            .foregroundStyle(isSelected ? Color.accentColor : .gray)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 }
-// 3. Main Container View (Connects your screens together)
+
+// MARK: main view
 struct MainTabView: View {
     @State private var selectedTab: TabItem = .home
     @State private var showAddTransaction = false
     
+    @FetchRequest(
+        sortDescriptors: [NSSortDescriptor(keyPath: \TransactionEntity.createdAt, ascending: false)],
+        animation: .default
+    )
+    private var savedEntities: FetchedResults<TransactionEntity>
+   //*******************************
+    private var transactions: [Transaction] {
+        savedEntities.map(Transaction.init)
+    }
+  //*******************************
     var body: some View {
-        ZStack(alignment: .bottom) {
-            // Switch screens based on selected tab
-            Group {
-                switch selectedTab {
-                case .home:
-                    DashBoard()
-                case .stats:
-                    Stats_Screen(transactions: transac().trans)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color(.systemGroupedBackground))
-                case .chat:
-                    Text("Chat View")
-                        .font(.title)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color(.systemGroupedBackground))
-                case .profile:
-                    Text("Profile View")
-                        .font(.title)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color(.systemGroupedBackground))
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .ignoresSafeArea(edges: .bottom)
-            
-            
-            // Single Floating Tab Bar
-            FloatingTabBar(selectedTab: $selectedTab) {
-                showAddTransaction = true
+            ZStack(alignment: .bottom) {
+                contentView
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.bottom, 76) // Keeps content and HistoryList above the tab bar
+                    .zIndex(0)
                 
+                FloatingTabBar(selectedTab: $selectedTab) {
+                    showAddTransaction = true
+                }
+                .zIndex(10) // Always sits on top to receive taps
             }
-            .zIndex(1)
-            .offset(y:20)
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+            .sheet(isPresented: $showAddTransaction) {
+                BillScannerSheet()
+                    .environment(\.managedObjectContext, PersistenceController.shared.container.viewContext)
+            }
         }
-        .sheet(isPresented: $showAddTransaction) {
-            Text("Add Transaction Screen")
-                .font(.headline)
-                .presentationDetents([.medium])
-               
+    
+    @ViewBuilder
+    private var contentView: some View {
+        switch selectedTab {
+        case .home:
+            DashBoard()
+        case .stats:
+            Stats_Screen(transactions: transactions)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(.systemGroupedBackground))
+        case .chat:
+            Text("Chat View")
+                .font(.title)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(.systemGroupedBackground))
+        case .profile:
+            Text("Profile View")
+                .font(.title)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(.systemGroupedBackground))
         }
     }
 }
 
 #Preview {
     MainTabView()
+        .environment(\.managedObjectContext, PersistenceController.shared.container.viewContext)
 }

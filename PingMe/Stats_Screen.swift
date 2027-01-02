@@ -19,8 +19,6 @@ struct Stats_Screen: View {
         }
     }
 }
-
 #Preview {
-    // 3. Pass sample data for the preview
-    Stats_Screen(transactions: transac().trans)
+    Stats_Screen(transactions: [])
 }

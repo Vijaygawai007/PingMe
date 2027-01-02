@@ -8,11 +8,15 @@
 
 /* Begin PBXBuildFile section */
 		B101EEFE30DD29540064AA2A /* NotificationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B101EEFD30DD29540064AA2A /* NotificationModel.swift */; };
+		B107E16430E63DA300C2C5B0 /* TransactionEntity+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = B107E16230E63DA300C2C5B0 /* TransactionEntity+CoreDataClass.swift */; };
+		B107E16530E63DA300C2C5B0 /* TransactionEntity+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = B107E16330E63DA300C2C5B0 /* TransactionEntity+CoreDataProperties.swift */; };
 		B108682330D7CF4D001466A3 /* TransactionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B108682230D7CF4D001466A3 /* TransactionModel.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		B101EEFD30DD29540064AA2A /* NotificationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationModel.swift; sourceTree = "<group>"; };
+		B107E16230E63DA300C2C5B0 /* TransactionEntity+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransactionEntity+CoreDataClass.swift"; sourceTree = "<group>"; };
+		B107E16330E63DA300C2C5B0 /* TransactionEntity+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransactionEntity+CoreDataProperties.swift"; sourceTree = "<group>"; };
 		B108682230D7CF4D001466A3 /* TransactionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionModel.swift; sourceTree = "<group>"; };
 		B1E5313930CA9A37005C0DA7 /* PingMe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PingMe.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -39,6 +43,8 @@
 		B1E5313030CA9A37005C0DA7 = {
 			isa = PBXGroup;
 			children = (
+				B107E16230E63DA300C2C5B0 /* TransactionEntity+CoreDataClass.swift */,
+				B107E16330E63DA300C2C5B0 /* TransactionEntity+CoreDataProperties.swift */,
 				B1E5314930CAA393005C0DA7 /* viewModel */,
 				B1E5314830CAA387005C0DA7 /* view */,
 				B1E5314730CAA37F005C0DA7 /* model */,
@@ -153,6 +159,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				B108682330D7CF4D001466A3 /* TransactionModel.swift in Sources */,
+				B107E16430E63DA300C2C5B0 /* TransactionEntity+CoreDataClass.swift in Sources */,
+				B107E16530E63DA300C2C5B0 /* TransactionEntity+CoreDataProperties.swift in Sources */,
 				B101EEFE30DD29540064AA2A /* NotificationModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

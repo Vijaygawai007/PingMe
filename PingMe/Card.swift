@@ -1,15 +1,45 @@
 import SwiftUI
+internal import CoreData
 
 struct Card: View {
+    @FetchRequest(
+        sortDescriptors: [NSSortDescriptor(keyPath: \TransactionEntity.createdAt, ascending: false)],
+        animation: .default
+    )
+    private var savedEntities: FetchedResults<TransactionEntity>
+    
+    // Starting balance saved in UserDefaults (default ₹10,000)
+    @AppStorage("startingBalance") private var startingBalance: Double = 10000
+    
     @State private var showCalendar = false
-    @State private var selectedDate = Date()
+    @Binding var selectedDate: Date
+    
+    // States for editing starting balance
+    @State private var showBalanceEditor = false
+    @State private var balanceInput = ""
+    
+    private var totalIncome: Double {
+        savedEntities
+            .filter { $0.isIncome && $0.amount.isFinite && $0.amount > 0 }
+            .reduce(0) { $0 + $1.amount }
+    }
+    
+    private var totalExpense: Double {
+        savedEntities
+            .filter { !$0.isIncome && $0.amount.isFinite && $0.amount > 0 }
+            .reduce(0) { $0 + $1.amount }
+    }
+    
+    private var totalBalance: Double {
+        startingBalance + totalIncome - totalExpense
+    }
     
     var body: some View {
         ZStack {
             // Card Background with Rounded Border
             RoundedRectangle(cornerRadius: 20)
                 .fill(Color.accentColor)
-                .shadow(color:.black, radius: 7,x: 3,y: 5)
+                .shadow(color: .black, radius: 7, x: 3, y: 5)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20)
                         .stroke(Color.card, lineWidth: 1.5)
@@ -41,13 +71,24 @@ struct Card: View {
                     }
                 }
                 
-//                Spacer()
-                VStack{
-                    Text("₹4,200")
-                        .foregroundColor(.white)
-                        .font(.title)
-                        .bold()
+                // Tap balance or pencil icon to set/update starting balance
+                Button {
+                    balanceInput = String(format: "%.0f", startingBalance)
+                    showBalanceEditor = true
+                } label: {
+                    HStack(spacing: 8) {
+                        Text("\(totalBalance < 0 ? "-" : "")₹\(abs(totalBalance), specifier: "%.0f")")
+                            .foregroundColor(.white)
+                            .font(.title)
+                            .bold()
+                        
+                        Image(systemName: "pencil.circle.fill")
+                            .font(.subheadline)
+                            .foregroundStyle(.white.opacity(0.8))
+                    }
                 }
+                .buttonStyle(.plain)
+                
                 // Side-by-side Rectangles (Income & Expense)
                 HStack(spacing: 12) {
                     // Left Rectangle - Income (Green Arrow)
@@ -56,7 +97,7 @@ struct Card: View {
                             Text("Income")
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.8))
-                            Text("₹12,500")
+                            Text("₹\(totalIncome, specifier: "%.0f")")
                                 .font(.title3)
                                 .fontWeight(.bold)
                                 .foregroundStyle(.white)
@@ -79,7 +120,7 @@ struct Card: View {
                             Text("Expense")
                                 .font(.caption)
                                 .foregroundStyle(.white.opacity(0.8))
-                            Text("₹4,200")
+                            Text("₹\(totalExpense, specifier: "%.0f")")
                                 .font(.title3)
                                 .fontWeight(.bold)
                                 .foregroundStyle(.white)
@@ -103,9 +144,22 @@ struct Card: View {
         .sheet(isPresented: $showCalendar) {
             CalendarSheetView(selectedDate: $selectedDate)
         }
+        .alert("Set Starting Balance", isPresented: $showBalanceEditor) {
+            TextField("Enter amount (₹)", text: $balanceInput)
+                .keyboardType(.decimalPad)
+            Button("Save") {
+                if let newBalance = Double(balanceInput.replacingOccurrences(of: ",", with: "")) {
+                    startingBalance = newBalance
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Your income will be added to and expenses deducted from this amount.")
+        }
     }
 }
 
 #Preview {
-    Card()
+    Card(selectedDate: .constant(Date()))
+        .environment(\.managedObjectContext, PersistenceController.shared.container.viewContext)
 }

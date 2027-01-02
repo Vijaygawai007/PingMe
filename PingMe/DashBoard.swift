@@ -4,26 +4,27 @@
 //
 //  Created by Vijay on 11/12/26.
 //
-//
-//  DashBoard.swift
-//  PingMe
-//
-//  Created by Vijay on 11/12/26.
-//
 import SwiftUI
+internal import CoreData
 
 struct DashBoard: View {
+    @State private var selectedDate = Date()
+    
     var body: some View {
-        VStack(spacing: 8) {
-            backBgroud()
-            HistoryList()
-                .offset(y: -65)
-                .frame(width: 400,height: 400)
+        VStack(spacing: 0) {
+            backBgroud(selectedDate: $selectedDate)
+            
+            HistoryList(selectedDate: selectedDate)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .scrollIndicators(.hidden)
+                .padding(.top, -20) // Pulls the list up AND expands its bottom height to fill the space
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Color(.systemBackground))
     }
 }
 
 #Preview {
     DashBoard()
+        .environment(\.managedObjectContext, PersistenceController.shared.container.viewContext)
 }

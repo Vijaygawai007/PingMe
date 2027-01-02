@@ -21,11 +21,15 @@ struct charts: View {
     
     // MARK: - Live Computed Totals
     private var totalIncome: Double {
-        transactions.filter { $0.isIncome }.reduce(0) { $0 + $1.amount }
+        transactions
+            .filter { $0.isIncome && $0.amount.isFinite && $0.amount > 0 }
+            .reduce(0) { $0 + $1.amount }
     }
     
     private var totalExpense: Double {
-        transactions.filter { !$0.isIncome }.reduce(0) { $0 + $1.amount }
+        transactions
+            .filter { !$0.isIncome && $0.amount.isFinite && $0.amount > 0 }
+            .reduce(0) { $0 + $1.amount }
     }
     
     private var totalSavings: Double {
@@ -34,12 +38,16 @@ struct charts: View {
     
     private var savingsRate: Double {
         guard totalIncome > 0 else { return 0 }
-        return max(0, (totalSavings / totalIncome) * 100)
+        return min(100, max(0, (totalSavings / totalIncome) * 100))
+    }
+    
+    private var maxBarValue: Double {
+        max(totalIncome, totalExpense, max(totalSavings, 0), 100) * 1.15
     }
     
     // Filter only expenses and group them by title
     private var groupedExpenses: [GroupedExpense] {
-        let expensesOnly = transactions.filter { !$0.isIncome }
+        let expensesOnly = transactions.filter { !$0.isIncome && $0.amount.isFinite && $0.amount > 0 }
         let grouped = Dictionary(grouping: expensesOnly, by: { $0.title })
         
         return grouped.map { title, items in
@@ -85,9 +93,12 @@ struct charts: View {
                             .foregroundStyle(totalSavings >= 0 ? .blue : .orange)
                     }
                     
-                    ProgressView(value: min(max(totalSavings, 0), max(totalIncome, 1)), total: max(totalIncome, 1))
-                        .tint(totalSavings >= 0 ? .blue : .orange)
-                        .scaleEffect(x: 1, y: 1.5, anchor: .center)
+                    ProgressView(
+                        value: min(max(totalSavings, 0), max(totalIncome, 1)),
+                        total: max(totalIncome, 1)
+                    )
+                    .tint(totalSavings >= 0 ? .blue : .orange)
+                    .scaleEffect(x: 1, y: 1.5, anchor: .center)
                 }
                 .padding()
                 .background(Color(.secondarySystemBackground))
@@ -120,15 +131,13 @@ struct charts: View {
                         .foregroundStyle(.blue.gradient)
                         .cornerRadius(8)
                     }
+                    .chartYScale(domain: 0...maxBarValue)
                     .frame(height: 180)
-                    .animation(.easeInOut(duration: 0.35), value: totalIncome)
-                    .animation(.easeInOut(duration: 0.35), value: totalExpense)
+                    .animation(.easeInOut(duration: 0.35), value: totalIncome + totalExpense)
                 }
                 .padding()
                 .background(Color(.secondarySystemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 16))
-                
-                
                 
                 // --- 3. EXPENSE BREAKDOWN (DONUT CHART) ---
                 VStack(alignment: .leading, spacing: 12) {
@@ -226,6 +235,5 @@ struct SummaryMiniCard: View {
 
 // Preview with sample data
 #Preview {
-    charts(transactions: transac().trans)
-    
+    charts(transactions: [])
 }
