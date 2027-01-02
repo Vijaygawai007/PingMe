@@ -8,6 +8,7 @@
 //
 
 import SwiftUI
+internal import CoreData
 
 struct ContentView: View {
     @State private var isActive = false
@@ -16,8 +17,9 @@ struct ContentView: View {
         Group {
             if isActive {
                 MainTabView()
-//                DashBoard()
-//                Stats_Screen(transactions: transac().trans)
+                    .environment(\.managedObjectContext, PersistenceController.shared.container.viewContext)
+                //                DashBoard()
+                //                Stats_Screen(transactions: transac().trans)
             } else {
                 ZStack {
                     Image("background")
@@ -69,7 +71,7 @@ struct ContentView: View {
         }
     }
 }
-
 #Preview {
     ContentView()
+        .environment(\.managedObjectContext, PersistenceController.shared.container.viewContext)
 }

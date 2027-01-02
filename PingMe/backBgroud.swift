@@ -8,11 +8,13 @@
 import SwiftUI
 
 struct backBgroud: View {
-
-        @State private var showNotifications = false
-        @State private var notificationCount = 2 // <-- Add this line
+    @Binding var selectedDate: Date
+    
+    @State private var showNotifications = false
+    @State private var notificationCount = 2
 
     var body: some View {
+        
         ZStack {
             // 1. Background Color
             Color.color
@@ -34,8 +36,6 @@ struct backBgroud: View {
                     
                     Spacer() // Pushes notification button to the right edge
                     
-
-
                     // Notification Button with Badge
                     Button {
                         showNotifications = true
@@ -71,7 +71,7 @@ struct backBgroud: View {
 
                 // DashBoard Contents
                 VStack {
-                    Card()
+                    Card(selectedDate: $selectedDate)
                         .offset(y: -20)
                     Spacer()
                 }
@@ -92,5 +92,5 @@ struct backBgroud: View {
 }
 
 #Preview {
-    backBgroud()
+    backBgroud(selectedDate: .constant(Date()))
 }
